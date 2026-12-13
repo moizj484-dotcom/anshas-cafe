@@ -1,0 +1,10 @@
+import type { OrderOptions } from "@/lib/schemas";
+import type { CategoryKey, DietaryKey, SeatingKey } from "@/lib/labels";
+export type OrderStatus = "PENDING" | "PREPARING" | "READY" | "COLLECTED" | "CANCELLED";
+export type ResStatus = "CONFIRMED" | "SEATED" | "CANCELLED";
+export type AdminOrder = { id: string; trackingId: string; status: OrderStatus; customerName: string; phone: string; pickupAt: string; notes: string | null; totalCents: number;
+  items: { id: string; nameSnapshot: string; quantity: number; options: OrderOptions | null }[] };
+export type AdminReservation = { id: string; reference: string; status: ResStatus; startsAt: string; partySize: number; seating: SeatingKey; name: string; email: string; phone: string; requests: string | null };
+export type AdminMenuItem = { id: string; slug: string; name: string; description: string; category: CategoryKey; priceCents: number; dietary: DietaryKey[]; soldOut: boolean; featured: boolean; customizable: boolean };
+export const fmtTime = (iso: string, long = false) => new Date(iso).toLocaleString("en-GB", { timeZone: "Asia/Karachi", ...(long ? { weekday: "short", day: "numeric", month: "short" } : {}), hour: "numeric", minute: "2-digit", hour12: true });
+export const statusCls = (s: string) => s === "READY" || s === "SEATED" ? "border-sage text-sage" : s === "CANCELLED" || s === "COLLECTED" ? "border-ink/40 text-ink/60" : "border-accent-strong text-accent-strong";

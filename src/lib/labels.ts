@@ -1,0 +1,10 @@
+export const CATEGORY_LABEL = { ESPRESSO_BAR: "Espresso Bar", POUR_OVER_COLD_BREW: "Pour-Over & Cold Brew", PASTRIES: "Artisanal Pastries", ALL_DAY_BRUNCH: "All-Day Brunch" } as const;
+export const DIETARY_LABEL = { VEGAN: "Vegan", NUT_FREE: "Nut-free", DAIRY_FREE: "Dairy-free", GLUTEN_FREE: "Gluten-free" } as const;
+export const MILK_LABEL = { WHOLE: "Whole", OAT: "Oat", ALMOND: "Almond", SOY: "Soy", LACTOSE_FREE: "Lactose-free" } as const;
+export const SWEET_LABEL = { NONE: "None", LOW: "Light", REGULAR: "Regular", EXTRA: "Extra" } as const;
+export type CategoryKey = keyof typeof CATEGORY_LABEL;
+export type DietaryKey = keyof typeof DIETARY_LABEL;
+export const SEATING_LABEL = { INDOOR_WINDOW: "Indoor Window", COURTYARD_PATIO: "Courtyard Patio", QUIET_WORK_BAR: "Quiet Work Bar" } as const;
+export type SeatingKey = keyof typeof SEATING_LABEL;
+export const ORDER_STATUS_LABEL = { PENDING: "Pending", PREPARING: "Preparing", READY: "Ready for pickup", COLLECTED: "Collected", CANCELLED: "Cancelled" } as const;
+export const RESERVATION_STATUS_LABEL = { CONFIRMED: "Confirmed", SEATED: "Seated", CANCELLED: "Cancelled" } as const;

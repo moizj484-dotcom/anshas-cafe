@@ -1,0 +1,125 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL") // direct (non-pooled) connection used by prisma migrate on Neon
+}
+
+enum Category {
+  ESPRESSO_BAR
+  POUR_OVER_COLD_BREW
+  PASTRIES
+  ALL_DAY_BRUNCH
+}
+
+enum Dietary {
+  VEGAN
+  NUT_FREE
+  DAIRY_FREE
+  GLUTEN_FREE
+}
+
+enum OrderStatus {
+  PENDING
+  PREPARING
+  READY
+  COLLECTED
+  CANCELLED
+}
+
+enum ReservationStatus {
+  CONFIRMED
+  SEATED
+  CANCELLED
+}
+
+enum Seating {
+  INDOOR_WINDOW
+  COURTYARD_PATIO
+  QUIET_WORK_BAR
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+}
+
+model MenuItem {
+  id           String      @id @default(cuid())
+  slug         String      @unique
+  name         String
+  description  String
+  tastingNotes String?
+  origin       String?
+  category     Category
+  priceCents   Int
+  dietary      Dietary[]
+  allergens    String[]
+  customizable Boolean     @default(false) // drinks: milk, sweetness, shots, warm-up
+  soldOut      Boolean     @default(false)
+  featured     Boolean     @default(false)
+  sortOrder    Int         @default(0)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  orderItems   OrderItem[]
+
+  @@index([category, soldOut])
+}
+
+model Order {
+  id           String      @id @default(cuid())
+  trackingId   String      @unique // e.g. AC-7K3Q9X (crypto-random, not sequential)
+  status       OrderStatus @default(PENDING)
+  customerName String
+  phone        String
+  pickupAt     DateTime
+  notes        String?
+  totalCents   Int
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  items        OrderItem[]
+
+  @@index([status, pickupAt])
+}
+
+model OrderItem {
+  id             String    @id @default(cuid())
+  orderId        String
+  menuItemId     String?
+  nameSnapshot   String    // preserved if the menu item is later edited/deleted
+  unitPriceCents Int       // server-computed, includes customization upcharges
+  quantity       Int
+  options        Json?     // { milk, sweetness, extraShots, warmUp }
+  order          Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItem       MenuItem? @relation(fields: [menuItemId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+}
+
+model Reservation {
+  id        String            @id @default(cuid())
+  reference String            @unique // e.g. RSV-4H8M2D
+  status    ReservationStatus @default(CONFIRMED)
+  startsAt  DateTime
+  partySize Int
+  seating   Seating
+  name      String
+  email     String
+  phone     String
+  requests  String?
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  @@index([startsAt, seating, status])
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String   // argon2id
+  role         Role     @default(MANAGER)
+  createdAt    DateTime @default(now())
+}
