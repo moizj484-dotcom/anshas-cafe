@@ -31,9 +31,9 @@ export async function adminSession(roles?: SessionPayload["role"][]) {
 
 /** Central error mapping: validation -> 400, known domain errors -> their status, anything else -> generic 500. */
 export function route<P = Record<string, string>>(fn: (req: Request, ctx: { params: P }) => Promise<Response>) {
-  return async (req: Request, ctx?: { params: Promise<P> }) => {
+  return async (req: Request, ctx: { params: Promise<P> }) => {
     try {
-      return await fn(req, { params: (await ctx?.params) as P });
+      return await fn(req, { params: await ctx.params });
     } catch (e) {
       if (e instanceof ZodError) return NextResponse.json({ error: "Validation failed", fields: e.flatten().fieldErrors }, { status: 400 });
       if (e instanceof TooManyRequests) return NextResponse.json({ error: e.message }, { status: 429, headers: { "Retry-After": String(e.retryAfter) } });
