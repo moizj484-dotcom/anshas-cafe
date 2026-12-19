@@ -27,11 +27,13 @@ export const orderCreate = z.object({
   }).strict()).min(1).max(30),
 }).strict(); // note: no price field exists; totals are computed on the server
 
+const seatingSchema = z.enum(["INDOOR_WINDOW", "COURTYARD_PATIO", "QUIET_WORK_BAR"]);
+
 export const reservationCreate = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).refine(isValidReservationSlot, "Pick an available time slot"),
   partySize: z.number().int().min(1).max(6),
-  seating: z.enum(["INDOOR_WINDOW", "COURTYARD_PATIO", "QUIET_WORK_BAR"]),
+  seating: seatingSchema,
   name: text(2, 80),
   email: z.string().trim().toLowerCase().email().max(120),
   phone,
@@ -43,7 +45,7 @@ export const reservationCreate = z.object({
 export const availabilityQuery = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   partySize: z.coerce.number().int().min(1).max(6),
-  seating: reservationCreate.innerType().shape.seating,
+  seating: seatingSchema,
 });
 
 const menuBase = z.object({
